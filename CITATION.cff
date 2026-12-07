@@ -1,30 +1,12 @@
 cff-version: 1.2.0
-title: "Systems-Programming-Assignment"
-message: "If you use this software, please cite it as below."
+title: Tiny OS - Operating System Concepts Lab
+message: >-
+  If you use this software, please cite it as below.
 authors:
   - given-names: Denis
-    family-names: Mwakide
-    email: denis.mwakide@example.com
-    affiliation: "https://github.com/mwakidenis"
-repository: "https://github.com/mwakidenis/Systems-Programming-Assignment"
-url: "https://github.com/mwakidenis/Systems-Programming-Assignment"
-date-released: 2026-11-10
+    family-names: Mwakidenis
+repository-code: https://github.com/mwakidenis/Systems-Programming-Assignment
+url: https://github.com/mwakidenis/Systems-Programming-Assignment
 version: 1.0.0
-license: MIT
+date-released: 2026-12-07
 type: software
-contact:
-  - given-names: Denis
-    family-names: Mwakide
-    email: denis.mwakide@example.com
-keywords:
-  - windows-forms
-  - systems-programming
-  - process-management
-  - windows-services
-  - performance-monitoring
-  - csharp
-abstract: >
-  A single Windows Forms application featuring a dark-mode dashboard that opens
-  five module forms interacting directly with Windows OS resources: process
-  management, Windows services control, system performance monitoring,
-  hardware & OS information, and thread & memory inspection.
