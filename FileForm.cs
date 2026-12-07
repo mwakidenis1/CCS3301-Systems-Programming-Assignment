@@ -5,31 +5,37 @@ using System.Windows.Forms;
 
 namespace TinyOS
 {
-    // MODULE 5: FILE SUBSYSTEM
-    // The file system organises disk blocks into named files and directories, and stores
-    // metadata (size, timestamps, attributes). System.IO calls map to Win32 file APIs
-    // (CreateFile, CopyFile, MoveFile, DeleteFile, CreateDirectory, GetFileAttributes).
+    // MODULE: FILE SUBSYSTEM - Durable Transaction Logs & History Reports
+    // The file system organises disk blocks into named files and directories,
+    // storing metadata (size, timestamps, attributes). System.IO calls map to
+    // Win32 file APIs (CreateFile, CopyFile, MoveFile, DeleteFile,
+    // CreateDirectory, GetFileAttributes).
+    //
+    // BUSINESS ROLE: Transaction logs, history CSV, and receipts are created,
+    // read, appended, copied, moved, and deleted here. This shows how a
+    // business program persists data through the OS file-system layer with
+    // try/catch so a cancelled or denied action never crashes the app.
     public class FileForm : Form
     {
-        readonly TextBox pathBox = new TextBox { Width = 420, Margin = new Padding(4, 9, 4, 4) };
+        readonly TextBox pathBox = new TextBox { Width = 440, Margin = new Padding(4, 9, 4, 4) };
         readonly TextBox editor = new TextBox { Multiline = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, Font = new Font("Consolas", 10) };
         readonly TextBox log = Ui.LogBox();
 
         public FileForm()
         {
-            Text = "TINY OS - File Subsystem";
-            Size = new Size(820, 620);
-            pathBox.Text = Path.Combine(Path.GetTempPath(), "tinyos_test.txt");
+            Text = "COMMERCIAL PARKING MANAGEMENT SYSTEM - File Subsystem (Logs & Reports)";
+            Size = new Size(880, 620);
+            pathBox.Text = Path.Combine(Path.GetTempPath(), "COMMERCIAL PARKING MANAGEMENT SYSTEM_transaction.log");
 
             var bar1 = Ui.Bar(new Label { Text = "Path:", AutoSize = true, Margin = new Padding(4, 12, 0, 4) }, pathBox,
                 Ui.Btn("Browse File", (s, e) => BrowseFile(), 100),
                 Ui.Btn("Browse Folder", (s, e) => BrowseFolder(), 110));
             var bar2 = Ui.Bar(
-                Ui.Btn("Create File", (s, e) => Do("Create file", () => { using (File.Create(P)) { } }), 95),
+                Ui.Btn("Create Log", (s, e) => Do("Create log", () => { using (File.Create(P)) { } }), 95),
                 Ui.Btn("Create Folder", (s, e) => Do("Create folder", () => Directory.CreateDirectory(P)), 105),
                 Ui.Btn("Read", (s, e) => Do("Read", () => editor.Text = File.ReadAllText(P)), 70),
                 Ui.Btn("Save (Overwrite)", (s, e) => Do("Save", () => File.WriteAllText(P, editor.Text)), 120),
-                Ui.Btn("Append", (s, e) => Do("Append", () => File.AppendAllText(P, editor.Text + Environment.NewLine)), 75),
+                Ui.Btn("Append Entry", (s, e) => Do("Append", () => File.AppendAllText(P, editor.Text + Environment.NewLine)), 90),
                 Ui.Btn("Copy", (s, e) => CopyMove(false), 65),
                 Ui.Btn("Move", (s, e) => CopyMove(true), 65),
                 Ui.Btn("Delete", (s, e) => Delete(), 70),
@@ -103,3 +109,4 @@ namespace TinyOS
         }
     }
 }
+
