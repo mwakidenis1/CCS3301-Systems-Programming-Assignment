@@ -14,13 +14,26 @@ clients. It shows how a business program interacts with the operating system
 file subsystem) and how separate components communicate through OS primitives.
 
 ## Modules
-1. **Process Management** - Launch, stop, suspend, resume gate controller processes using P/Invoke system calls.
-2. **IPC - Message Queue** - Named pipe message queue for ordered gate & billing events (producer/consumer).
-3. **Shared Memory** - Memory-mapped file + named mutex for live bay/gate state shared across gates & monitor.
-4. **Sockets** - TCP listener on 127.0.0.1 for external sensor/attendant client commands.
-5. **Memory Management** - Transaction buffers, working set, GC heap, allocation/release.
-6. **I/O Subsystem** - Receipt printer, drive I/O with byte counts and timing.
-7. **File Subsystem** - Transaction logs, history CSV, receipts (create/read/write/copy/move/delete).
+**GATE CONTROLLER - Process Management**
+Launch, stop, suspend, resume gate controller processes using P/Invoke system calls.
+
+**GATE & BILLING MESSAGE QUEUE - IPC**
+Named pipe message queue for ordered gate & billing events (producer/consumer).
+
+**BAY & GATE STATE - Shared Memory**
+Memory-mapped file + named mutex for live bay/gate state shared across gates & monitor.
+
+**EXTERNAL SENSOR / ATTENDANT - Sockets**
+TCP listener on 127.0.0.1 for external sensor/attendant client commands.
+
+**TRANSACTION BUFFERS - Memory Management**
+Transaction buffers, working set, GC heap, allocation/release.
+
+**RECEIPT PRINTER & LOGS - I/O Subsystem**
+Receipt printer, drive I/O with byte counts and timing.
+
+**TRANSACTION LOGS & REPORTS - File Subsystem**
+Transaction logs, history CSV, receipts (create/read/write/copy/move/delete).
 
 ## Run in Visual Studio
 1. Open TinyOS.csproj in Visual Studio 2022.

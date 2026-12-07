@@ -42,13 +42,13 @@ namespace TinyOS
                 Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown,
                 Padding = new Padding(70, 15, 0, 0), WrapContents = false
             };
-            panel.Controls.Add(Ui.Btn("1. Process Management - Gate Controller", (s, e) => Open(new ProcessForm()), 360));
-            panel.Controls.Add(Ui.Btn("2. IPC - Gate & Billing Message Queue", (s, e) => Open(new IpcForm()), 360));
-            panel.Controls.Add(Ui.Btn("3. Shared Memory - Bay & Gate State", (s, e) => Open(new SharedMemoryForm()), 360));
-            panel.Controls.Add(Ui.Btn("4. Sockets - External Sensor / Attendant", (s, e) => Open(new SocketForm()), 360));
-            panel.Controls.Add(Ui.Btn("5. Memory Mgmt - Transaction Buffers", (s, e) => Open(new MemoryForm()), 360));
-            panel.Controls.Add(Ui.Btn("6. I/O Subsystem - Receipt Printer & Logs", (s, e) => Open(new IoForm()), 360));
-            panel.Controls.Add(Ui.Btn("7. File Subsystem - Logs & Reports", (s, e) => Open(new FileForm()), 360));
+            panel.Controls.Add(Ui.Btn("GATE CONTROLLER - Process Management", (s, e) => Open(new ProcessForm()), 360));
+            panel.Controls.Add(Ui.Btn("GATE & BILLING MESSAGE QUEUE - IPC", (s, e) => Open(new IpcForm()), 360));
+            panel.Controls.Add(Ui.Btn("BAY & GATE STATE - Shared Memory", (s, e) => Open(new SharedMemoryForm()), 360));
+            panel.Controls.Add(Ui.Btn("EXTERNAL SENSOR / ATTENDANT - Sockets", (s, e) => Open(new SocketForm()), 360));
+            panel.Controls.Add(Ui.Btn("TRANSACTION BUFFERS - Memory Management", (s, e) => Open(new MemoryForm()), 360));
+            panel.Controls.Add(Ui.Btn("RECEIPT PRINTER & LOGS - I/O Subsystem", (s, e) => Open(new IoForm()), 360));
+            panel.Controls.Add(Ui.Btn("TRANSACTION LOGS & REPORTS - File Subsystem", (s, e) => Open(new FileForm()), 360));
             panel.Controls.Add(Ui.Btn("Exit", (s, e) => Close(), 360));
             foreach (Control c in panel.Controls) c.Height = 46;
 
