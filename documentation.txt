@@ -1,0 +1,252 @@
+================================================================================
+TINY OS - Simple Documentation
+Operating System Concepts Lab (C# Windows Forms .NET 8)
+================================================================================
+
+1. WHAT IS TINY OS?
+--------------------------------------------------------------------------------
+TINY OS is a small desktop application built with C# and Windows Forms on the
+.NET 8 framework. It is a single Visual Studio project that demonstrates core
+operating system (OS) concepts through practical, working controls.
+
+It is NOT a real operating system. It is a lab/demo app that runs as a normal
+Windows program and shows how an OS manages processes, memory, I/O, files, and
+communication between programs.
+
+The entry point is Program.cs, which uses the Windows Forms message loop
+(Application.Run) and opens a Main Menu form. From the Main Menu you can open
+five separate module windows, one for each OS concept:
+
+  1. Process Management
+  2. Inter-Process Communication (IPC)
+  3. Memory Management
+  4. I/O Subsystem Management
+  5. File Subsystem Management
+
+The UI is built entirely in code (no Visual Studio Designer files). Ui.cs is a
+small helper class that creates buttons, toolbars, and log boxes so every form
+stays simple and consistent.
+
+--------------------------------------------------------------------------------
+2. HOW IT IS BUILT (.NET WINDOWS FORMS)
+--------------------------------------------------------------------------------
+- Language: C#
+- Framework: .NET 8 (net8.0-windows)
+- UI library: System.Windows.Forms
+- Project type: WinExe (a Windows desktop application with a window)
+- Entry point: Program.cs Main() with [STAThread] attribute (required by Windows
+  Forms because the UI message loop and COM dialogs run on a single-threaded
+  apartment thread).
+- Main form: MainMenuForm.cs shows six buttons (5 modules + Exit). Clicking a
+  module button opens that module's form as a child window.
+- Styling: minimal. Fixed window size, black/green log boxes for status output,
+  Consolas font for memory and file info. Function over looks.
+
+To run: open TinyOS.csproj in Visual Studio and press F5, or run "dotnet run"
+in the folder. The app targets .NET 8, so the .NET 8 SDK or runtime must be
+installed.
+
+--------------------------------------------------------------------------------
+3. MODULE 1 - PROCESS MANAGEMENT (ProcessForm.cs)
+--------------------------------------------------------------------------------
+A process is a running program with its own memory space and a unique Process ID
+(PID). The OS creates, schedules, suspends, and terminates processes.
+
+Controls:
+  - Refresh: lists all running processes (name, PID, working set memory) in a
+    grid by calling Process.GetProcesses().
+  - Start: launches a program you type (default: notepad.exe) using
+    Process.Start(), which asks Windows to create a new process.
+  - Stop: selects a process and closes it. It first tries CloseMainWindow()
+    (polite request to exit), then falls back to Kill() (forced termination)
+    if the process does not close within 3 seconds.
+  - Suspend / Resume: pauses or resumes all threads of the selected process.
+
+How suspend/resume works:
+The .NET Process class does not expose suspend/resume, so the app uses P/Invoke
+(Platform Invoke) to call native Windows API functions from ntdll.dll:
+
+  [DllImport("ntdll.dll")]
+  static extern int NtSuspendProcess(IntPtr h);
+  [DllImport("ntdll.dll")]
+  static extern int NtResumeProcess(IntPtr h);
+
+It first calls OpenProcess (kernel32.dll) to get a handle to the target
+process, then calls NtSuspendProcess or NtResumeProcess on that handle, and
+finally CloseHandle to release it. If OpenProcess fails (for example, the
+process is a protected system process or you are not running as administrator),
+the app shows "Access denied" instead of crashing.
+
+Every action is wrapped in try/catch so a cancelled or denied action shows a
+log message rather than crashing the app.
+
+--------------------------------------------------------------------------------
+4. MODULE 2 - INTER-PROCESS COMMUNICATION (IPC) (IpcForm.cs)
+--------------------------------------------------------------------------------
+IMPORTANT NOTE ABOUT "SOCKETS":
+This application does NOT use TCP/IP sockets or UDP sockets. Instead, it uses
+NAMED PIPES for inter-process communication. Named pipes and sockets both let
+two programs exchange data, but they work differently:
+
+  - Named Pipe: a Windows kernel object identified by a name like
+    \\.\pipe\TinyOSPipe. It is ideal for communication between processes on
+    the SAME machine. Used here.
+  - Socket: a network endpoint identified by an IP address and port number.
+    Used for communication over a network (or loopback on the same machine).
+    Not used in this app.
+
+If your assignment specifically requires sockets, you would replace
+NamedPipeServerStream/NamedPipeClientStream with System.Net.Sockets
+TcpListener/TcpClient and use an IP address + port instead of a pipe name.
+
+How Named Pipes are used in this app:
+--------------------------------------------------------------------------------
+Pipe name: \\.\pipe\TinyOSPipe  (constant PipeName = "TinyOSPipe")
+
+The app acts as BOTH the receiver (server) and the sender (client), running on
+different threads inside the same window. In real life, the client could be a
+completely separate copy of the program.
+
+Classes used (from System.IO.Pipes):
+  - NamedPipeServerStream: the receiver/listener end of the pipe.
+  - NamedPipeClientStream: the sender/connecter end of the pipe.
+
+RECEIVER (Server) - Start Receiver button:
+  1. Creates a CancellationTokenSource so the listener can be stopped.
+  2. Starts a background Task (Task.Run) so the UI does not freeze while waiting
+     for a connection.
+  3. Loops while not cancelled:
+       - Creates NamedPipeServerStream with PipeDirection.In (read-only),
+         one allowed connection, asynchronous mode.
+       - Calls WaitForConnectionAsync() which blocks until a client connects.
+       - When a client connects, wraps the stream in a StreamReader and reads
+         the incoming text message (ReadToEndAsync).
+       - Logs the received message with a timestamp.
+       - Closes the pipe and loops back to wait for the next client.
+  4. Stop Receiver button cancels the token and breaks the loop.
+
+SENDER (Client) - Send Message button:
+  1. Creates NamedPipeClientStream connecting to "." (local machine), the pipe
+     name, PipeDirection.Out (write-only).
+  2. Calls ConnectAsync with a 2000 ms timeout. If no receiver is listening,
+     it throws TimeoutException and the app logs "No receiver listening...".
+  3. Wraps the stream in a StreamWriter, writes the message from the text box,
+     and flushes it.
+  4. Logs "SENT: <message>".
+
+Thread safety:
+The receiver runs on a background thread but must write to the UI log box on
+the UI thread. Ui.Log() checks InvokeRequired and uses BeginInvoke to marshal
+the call to the correct thread, preventing cross-thread exceptions.
+
+Error handling:
+All pipe operations are wrapped in try/catch. OperationCanceledException ends
+the loop cleanly when stopped. TimeoutException tells the user to start the
+receiver first. Other exceptions are logged without crashing.
+
+--------------------------------------------------------------------------------
+5. MODULE 3 - MEMORY MANAGEMENT (MemoryForm.cs)
+--------------------------------------------------------------------------------
+Memory management is about how the OS gives programs RAM and tracks what is in
+use.
+
+The OS gives each process virtual memory. The part actually sitting in RAM is
+called the "working set". .NET also has a managed heap cleaned by the Garbage
+Collector (GC).
+
+Controls:
+  - Allocate: creates a byte array of the size you choose (10-50 MB) and keeps
+    it in a list so it is not garbage-collected. It touches every 4 KB page so
+    Windows really commits the memory (working set grows visibly).
+  - Release All: clears the list so the arrays become eligible for GC, then
+    suggests running GC.Collect().
+  - GC.Collect(): forces the garbage collector to run and reports how many
+    bytes were freed.
+
+Live info (updated every 1 second by a Timer):
+  - System RAM total and free (from GlobalMemoryStatusEx via P/Invoke).
+  - Memory load percentage.
+  - TINY OS working set (physical RAM used by this process).
+  - Private bytes and GC managed heap size.
+  - Number of allocated blocks.
+
+P/Invoke used:
+  - GlobalMemoryStatusEx (kernel32.dll) returns whole-system memory statistics
+    into a MEMORYSTATUSEX structure defined with StructLayout and DllImport.
+
+Every allocation is wrapped in try/catch to handle OutOfMemoryException.
+
+--------------------------------------------------------------------------------
+6. MODULE 4 - I/O SUBSYSTEM MANAGEMENT (IoForm.cs)
+--------------------------------------------------------------------------------
+The I/O subsystem is how the OS talks to hardware (disks, USB, etc.). Programs
+do not touch hardware directly; they ask the OS, which uses drivers and system
+calls (CreateFile, ReadFile, WriteFile) and a disk cache.
+
+Controls:
+  - Refresh Drives: lists all system drives using DriveInfo.GetDrives(),
+    showing drive letter, type, format (NTFS/FAT32), total size, free space,
+    and whether the drive is ready.
+  - Write Test File: writes ~1000 lines of text to a temp file and times the
+    write with a Stopwatch, logging bytes and milliseconds.
+  - Read Test File: reads the same test file back and logs bytes and time.
+
+Every action is wrapped in try/catch. The test file lives in the user temp
+folder so it does not interfere with system files.
+
+--------------------------------------------------------------------------------
+7. MODULE 5 - FILE SUBSYSTEM MANAGEMENT (FileForm.cs)
+--------------------------------------------------------------------------------
+The file system organises disk storage into named files and folders and stores
+metadata (size, creation/modified time, attributes).
+
+Controls:
+  - Path box: type or browse to a file or folder path.
+  - Browse File / Browse Folder: OpenFileDialog or FolderBrowserDialog to pick
+    a path. Cancel is handled gracefully.
+  - Create File: File.Create() makes an empty file at the path.
+  - Create Folder: Directory.CreateDirectory() makes a folder.
+  - Read: loads file text into the editor box.
+  - Save (Overwrite): File.WriteAllText() saves editor content to the file.
+  - Append: File.AppendAllText() adds editor content to the end of the file.
+  - Copy / Move: SaveFileDialog picks a destination; File.Copy or File.Move.
+    Move also updates the path box to the new location.
+  - Delete: confirms with a Yes/No dialog, then File.Delete or
+    Directory.Delete (empty folders only, for safety).
+  - Info: shows size, creation time, modified time, and attributes using
+    FileInfo / DirectoryInfo.
+
+All file actions go through a Do() helper that wraps the action in try/catch
+and logs success or failure, so nothing crashes the app.
+
+System.IO maps to Win32 file APIs under the hood:
+  CreateFile, CopyFile, MoveFile, DeleteFile, CreateDirectory,
+  GetFileAttributes.
+
+--------------------------------------------------------------------------------
+8. ERROR HANDLING AND SAFETY
+--------------------------------------------------------------------------------
+- Every module wraps its actions in try/catch blocks.
+- Log boxes show timestamped messages so you can see what succeeded or failed.
+- Cancellations (file dialogs, process stop confirmation) are respected.
+- The receiver thread is cancelled cleanly when the IPC window closes.
+- Memory blocks are cleared and GC.Collect() is called when the memory window
+  closes to avoid leaking allocated arrays.
+
+--------------------------------------------------------------------------------
+9. FILES IN THIS PROJECT
+--------------------------------------------------------------------------------
+  Program.cs        - Entry point; starts the Main Menu form.
+  MainMenuForm.cs   - Main menu with 5 module buttons + Exit.
+  ProcessForm.cs    - Module 1: Process Management.
+  IpcForm.cs        - Module 2: Inter-Process Communication (Named Pipes).
+  MemoryForm.cs     - Module 3: Memory Management.
+  IoForm.cs         - Module 4: I/O Subsystem Management.
+  FileForm.cs       - Module 5: File Subsystem Management.
+  Ui.cs             - Helper class for buttons, toolbars, log boxes, size text.
+  TinyOS.csproj     - Project file (.NET 8, Windows Forms).
+  documentation.txt - This file.
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================
