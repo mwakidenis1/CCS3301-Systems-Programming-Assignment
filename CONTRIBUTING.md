@@ -1,62 +1,18 @@
-# Contributing to Systems-Programming-Assignment
+# Contributing to Tiny OS
 
-Welcome! This is a C# Windows Forms assignment demonstrating OS-level interactions. Here's how to contribute.
+Thank you for considering a contribution to this operating systems concepts lab.
 
-## Getting Started
+## How to contribute
 
-1. **Fork** the repository.
-2. **Clone** your fork:
-   ```powershell
-   git clone https://github.com/<your-username>/Systems-Programming-Assignment.git
-   ```
-3. Open the solution in **Visual Studio 2022** (run as Administrator).
-4. Create a feature branch:
-   ```powershell
-   git checkout -b feature/your-feature-name
-   ```
+1. Fork the repository on GitHub.
+2. Create a new branch from `main` for your change.
+3. Make your change in a single source file where possible.
+4. Test the change by building and running the Windows Forms app.
+5. Open a pull request describing what you changed and why.
 
-## Making Changes
+## Guidelines
 
-- Each module lives in its own form file:
-  - `ProcessForm.cs` — Module 1
-  - `ServicesForm.cs` — Module 2
-  - `PerformanceForm.cs` — Module 3
-  - `HardwareForm.cs` — Module 4
-  - `ThreadMemoryForm.cs` — Module 5
-  - `MainForm.cs` — Dashboard
-- Follow the existing C# 5-compatible style (no interpolated strings, no exception filters).
-- Wrap all OS API calls in `try-catch` blocks.
-- Test on Windows with Administrator privileges.
-
-## Committing
-
-We use conventional commits with alternating prefixes:
-`feat:` → `fix:` → `chore:` → `docs:` → `ci:` → (repeat)
-
-Stage and commit each file individually with a unique, contextual message:
-
-```powershell
-git add SystemProgrammingApp/ProcessForm.cs
-git commit -m "feat: your unique message here"
-```
-
-## Submitting
-
-1. Push your branch:
-   ```powershell
-   git push origin feature/your-feature-name
-   ```
-2. Open a **Pull Request** against `main`.
-3. Describe what changed and why.
-
-## Code of Conduct
-
-Be respectful. This is a learning assignment — help others learn too.
-
-## Maintainer
-
-**mwakidenis** — https://github.com/mwakidenis
-
-## License
-
-Educational use — systems programming assignment.
+- Keep each module simple, self-contained, and easy to follow.
+- Wrap every file, process, and IPC action in try/catch error handling.
+- Do not commit build artefacts (`bin/`, `obj/`, `*.exe`, `*.dll`).
+- One logical change per pull request.
