@@ -8,19 +8,25 @@ using System.Windows.Forms;
 
 namespace TinyOS
 {
-    // MODULE 1: PROCESS MANAGEMENT
-    // A process is a running program with its own address space and a unique Process ID (PID).
-    // The OS kernel creates, schedules, suspends and terminates processes. Here we use .NET's
-    // System.Diagnostics.Process (wrapping CreateProcess / TerminateProcess) plus native ntdll
-    // calls to suspend/resume all threads of a process.
+    // MODULE 1: PROCESS MANAGEMENT - Gate Controller Process Control
+    // A gate controller is a process with its own PID and address space. The
+    // OS creates it (CreateProcess), schedules it, and can suspend or terminate
+    // it. System.Diagnostics.Process wraps CreateProcess / TerminateProcess.
+    // P/Invoke calls to ntdll.dll (NtSuspendProcess / NtResumeProcess) pause or
+    // resume every thread of a terminal - the OS is the resource owner granting
+    // or withdrawing CPU and memory.
+    //
+    // BUSINESS ROLE: Launch the gate controller process, inspect running
+    // helper processes (receipt viewer, simulator), and stop/suspend/resume
+    // the gate controller. Every action is logged as an OS interaction.
     public class ProcessForm : Form
     {
-        // P/Invoke: OpenProcess gets a kernel HANDLE to a process with the requested access rights.
+        // P/Invoke: OpenProcess gets a kernel HANDLE to a process with access rights.
         [DllImport("kernel32.dll", SetLastError = true)]
         static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
         [DllImport("kernel32.dll", SetLastError = true)]
         static extern bool CloseHandle(IntPtr h);
-        // Undocumented-but-stable ntdll calls that suspend/resume every thread in a process.
+        // Undocumented-but-stable ntdll calls that suspend/resume every thread.
         [DllImport("ntdll.dll")]
         static extern int NtSuspendProcess(IntPtr h);
         [DllImport("ntdll.dll")]
@@ -29,12 +35,12 @@ namespace TinyOS
 
         readonly DataGridView grid = new DataGridView();
         readonly TextBox log = Ui.LogBox();
-        readonly TextBox startBox = new TextBox { Text = "notepad.exe", Width = 140, Margin = new Padding(4, 9, 4, 4) };
+        readonly TextBox startBox = new TextBox { Text = "notepad.exe", Width = 160, Margin = new Padding(4, 9, 4, 4) };
 
         public ProcessForm()
         {
-            Text = "TINY OS - Process Management";
-            Size = new Size(760, 600);
+            Text = "COMMERCIAL PARKING MANAGEMENT SYSTEM - Process Management (Gate Controller)";
+            Size = new Size(840, 600);
 
             grid.Dock = DockStyle.Fill;
             grid.ReadOnly = true;
@@ -42,17 +48,17 @@ namespace TinyOS
             grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             grid.MultiSelect = false;
             grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            grid.Columns.Add("Name", "Process Name");
+            grid.Columns.Add("Name", "Process / Gate Controller");
             grid.Columns.Add("PID", "PID");
             grid.Columns.Add("Mem", "Working Set");
 
             var bar = Ui.Bar(
-                Ui.Btn("Refresh", (s, e) => LoadProcesses(), 90),
+                Ui.Btn("Refresh", (s, e) => LoadProcesses(), 100),
                 startBox,
-                Ui.Btn("Start", (s, e) => StartProc(), 70),
-                Ui.Btn("Stop", (s, e) => StopProc(), 70),
-                Ui.Btn("Suspend", (s, e) => SuspendResume(true), 80),
-                Ui.Btn("Resume", (s, e) => SuspendResume(false), 80));
+                Ui.Btn("Start Gate Controller", (s, e) => StartProc(), 120),
+                Ui.Btn("Stop Process", (s, e) => StopProc(), 100),
+                Ui.Btn("Suspend", (s, e) => SuspendResume(true), 90),
+                Ui.Btn("Resume", (s, e) => SuspendResume(false), 90));
 
             Controls.Add(grid);
             Controls.Add(log);
@@ -72,7 +78,7 @@ namespace TinyOS
                     grid.Rows.Add(p.ProcessName, p.Id, mem);
                     p.Dispose();
                 }
-                Ui.Log(log, "Loaded " + grid.Rows.Count + " processes.");
+                Ui.Log(log, "Loaded " + grid.Rows.Count + " process(es).");
             }
             catch (Exception ex) { Ui.Log(log, "Error listing processes: " + ex.Message); }
         }
@@ -87,7 +93,7 @@ namespace TinyOS
         {
             try
             {
-                // Process.Start asks the OS (CreateProcess) to load the program into a new process.
+                // Process.Start -> OS CreateProcess: loads the program into a new process.
                 var p = Process.Start(startBox.Text.Trim());
                 Ui.Log(log, "Started " + startBox.Text + (p != null ? " (PID " + p.Id + ")" : ""));
                 LoadProcesses();
@@ -104,7 +110,6 @@ namespace TinyOS
             {
                 using (var p = Process.GetProcessById(pid.Value))
                 {
-                    // Polite first: send WM_CLOSE to the main window. Force-kill if it doesn't exit.
                     if (p.CloseMainWindow() && p.WaitForExit(3000))
                         Ui.Log(log, "Process " + pid + " closed gracefully.");
                     else { p.Kill(); Ui.Log(log, "Process " + pid + " terminated (Kill)."); }
@@ -132,3 +137,4 @@ namespace TinyOS
         }
     }
 }
+
