@@ -11,7 +11,7 @@ namespace TinyOS
         public MainMenuForm()
         {
             Text = "COMMERCIAL PARKING MANAGEMENT SYSTEM - Commercial Parking Management";
-            Size = new Size(600, 660);
+            Size = new Size(600, 620);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -32,7 +32,7 @@ namespace TinyOS
             var banner = new PictureBox
             {
                 Dock = DockStyle.Top,
-                Height = 200,
+                Height = 150,
                 SizeMode = PictureBoxSizeMode.Zoom,
                 Image = Image.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "licensed-image.jpg"))
             };
