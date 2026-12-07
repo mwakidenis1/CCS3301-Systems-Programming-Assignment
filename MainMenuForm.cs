@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 
 namespace TinyOS
@@ -10,21 +11,30 @@ namespace TinyOS
         public MainMenuForm()
         {
             Text = "COMMERCIAL PARKING MANAGEMENT SYSTEM - Commercial Parking Management";
-            Size = new Size(560, 620);
+            Size = new Size(600, 720);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
 
             var title = new Label
             {
-                Text = "COMMERCIAL PARKING MANAGEMENT SYSTEM", Font = new Font("Segoe UI", 24, FontStyle.Bold),
-                Dock = DockStyle.Top, Height = 70, TextAlign = ContentAlignment.MiddleCenter,
+                Text = "COMMERCIAL PARKING MANAGEMENT SYSTEM", Font = new Font("Segoe UI", 20, FontStyle.Bold),
+                Dock = DockStyle.Top, Height = 50, TextAlign = ContentAlignment.MiddleCenter,
                 ForeColor = Color.DarkGreen
             };
             var sub = new Label
             {
                 Text = "Gate Control · Shared Bay State · Message Queues · Sockets · OS Concepts Lab",
-                Dock = DockStyle.Top, Height = 30, TextAlign = ContentAlignment.MiddleCenter
+                Dock = DockStyle.Top, Height = 24, TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            // Branded banner image so the dashboard is not a plain page.
+            var banner = new PictureBox
+            {
+                Dock = DockStyle.Top,
+                Height = 200,
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Image = Image.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "licensed-image.jpg"))
             };
 
             var panel = new FlowLayoutPanel
@@ -45,6 +55,7 @@ namespace TinyOS
             Controls.Add(panel);
             Controls.Add(sub);
             Controls.Add(title);
+            Controls.Add(banner);
         }
 
         private void Open(Form f)
@@ -54,4 +65,3 @@ namespace TinyOS
         }
     }
 }
-
