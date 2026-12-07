@@ -11,7 +11,7 @@ namespace TinyOS
         public MainMenuForm()
         {
             Text = "COMMERCIAL PARKING MANAGEMENT SYSTEM - Commercial Parking Management";
-            Size = new Size(600, 620);
+            Size = new Size(600, 760);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
