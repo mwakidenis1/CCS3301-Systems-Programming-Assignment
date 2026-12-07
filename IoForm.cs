@@ -7,20 +7,26 @@ using System.Windows.Forms;
 
 namespace TinyOS
 {
-    // MODULE 4: I/O SUBSYSTEM
-    // The OS hides hardware behind drivers and presents devices (disks, USB, network drives)
-    // as volumes. DriveInfo queries the volume manager. Reads/writes go through system calls
-    // (CreateFile / ReadFile / WriteFile) and the OS cache; we time them with a Stopwatch.
+    // MODULE: I/O SUBSYSTEM - Receipt Printer & Durable Log Writes
+    // The OS hides hardware behind drivers and presents devices (disks, USB,
+    // receipt printers, scanners) as volumes/files. Programs do not touch
+    // hardware directly; they ask the OS, which uses drivers and system calls
+    // (CreateFile / ReadFile / WriteFile) and the OS cache.
+    //
+    // BUSINESS ROLE: Receipt printer output and durable transaction-log writes
+    // are modeled as timed file I/O through the OS volume manager (DriveInfo),
+    // showing programs talk to hardware via the OS. Each write is timed to
+    // expose OS cache behavior and byte counts.
     public class IoForm : Form
     {
         readonly DataGridView grid = new DataGridView();
         readonly TextBox log = Ui.LogBox();
-        readonly string testFile = Path.Combine(Path.GetTempPath(), "tinyos_io_test.txt");
+        readonly string receiptFile = Path.Combine(Path.GetTempPath(), "COMMERCIAL PARKING MANAGEMENT SYSTEM_receipt.txt");
 
         public IoForm()
         {
-            Text = "TINY OS - I/O Subsystem";
-            Size = new Size(760, 520);
+            Text = "COMMERCIAL PARKING MANAGEMENT SYSTEM - I/O Subsystem (Receipt Printer & Logs)";
+            Size = new Size(840, 520);
             grid.Dock = DockStyle.Fill;
             grid.ReadOnly = true;
             grid.AllowUserToAddRows = false;
@@ -28,8 +34,8 @@ namespace TinyOS
             foreach (var c in new[] { "Drive", "Type", "Format", "Total", "Free", "Ready" }) grid.Columns.Add(c, c);
 
             var bar = Ui.Bar(Ui.Btn("Refresh Drives", (s, e) => LoadDrives()),
-                             Ui.Btn("Write Test File", (s, e) => WriteTest()),
-                             Ui.Btn("Read Test File", (s, e) => ReadTest()));
+                             Ui.Btn("Print Receipt", (s, e) => WriteReceipt()),
+                             Ui.Btn("Read / Scan Log", (s, e) => ReadReceipt()));
             Controls.Add(grid);
             Controls.Add(log);
             Controls.Add(bar);
@@ -53,32 +59,39 @@ namespace TinyOS
             Ui.Log(log, "Found " + grid.Rows.Count + " drive(s).");
         }
 
-        void WriteTest()
+        void WriteReceipt()
         {
             try
             {
                 var sb = new StringBuilder();
-                for (int i = 0; i < 1000; i++) sb.AppendLine("TINY OS I/O test line " + i);
+                sb.AppendLine("=== COMMERCIAL PARKING MANAGEMENT SYSTEM Receipt ===");
+                sb.AppendLine("Gate: A");
+                sb.AppendLine("Date: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                sb.AppendLine("Plate: KDA 123A");
+                sb.AppendLine("Duration: 2h 15m");
+                sb.AppendLine("Fee: $8.00");
+                sb.AppendLine("Thank you for parking!");
                 byte[] data = Encoding.UTF8.GetBytes(sb.ToString());
                 var sw = Stopwatch.StartNew();
-                File.WriteAllBytes(testFile, data);
+                File.WriteAllBytes(receiptFile, data);
                 sw.Stop();
-                Ui.Log(log, $"WRITE {data.Length} bytes to {testFile} in {sw.Elapsed.TotalMilliseconds:0.###} ms");
+                Ui.Log(log, $"PRINT receipt {data.Length} bytes to {receiptFile} in {sw.Elapsed.TotalMilliseconds:0.###} ms");
             }
-            catch (Exception ex) { Ui.Log(log, "Write failed: " + ex.Message); }
+            catch (Exception ex) { Ui.Log(log, "Print failed: " + ex.Message); }
         }
 
-        void ReadTest()
+        void ReadReceipt()
         {
             try
             {
-                if (!File.Exists(testFile)) { Ui.Log(log, "Test file missing. Write it first."); return; }
+                if (!File.Exists(receiptFile)) { Ui.Log(log, "Receipt missing. Print one first."); return; }
                 var sw = Stopwatch.StartNew();
-                byte[] data = File.ReadAllBytes(testFile);
+                byte[] data = File.ReadAllBytes(receiptFile);
                 sw.Stop();
-                Ui.Log(log, $"READ {data.Length} bytes in {sw.Elapsed.TotalMilliseconds:0.###} ms");
+                Ui.Log(log, $"SCAN/READ receipt {data.Length} bytes in {sw.Elapsed.TotalMilliseconds:0.###} ms");
             }
             catch (Exception ex) { Ui.Log(log, "Read failed: " + ex.Message); }
         }
     }
 }
+
