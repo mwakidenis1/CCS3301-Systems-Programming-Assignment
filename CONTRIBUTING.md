@@ -16,3 +16,4 @@ Thank you for considering a contribution to this operating systems concepts lab.
 - Wrap every file, process, and IPC action in try/catch error handling.
 - Do not commit build artefacts (`bin/`, `obj/`, `*.exe`, `*.dll`).
 - One logical change per pull request.
+
