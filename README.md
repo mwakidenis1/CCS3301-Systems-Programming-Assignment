@@ -1,3 +1,5 @@
+![Commercial Parking Management System](licensed-image.jpg)
+
 # COMMERCIAL PARKING MANAGEMENT SYSTEM - Commercial Parking Management System (C# Windows Forms)
 
 A single Windows Forms application (.NET 8) that models a commercial parking
