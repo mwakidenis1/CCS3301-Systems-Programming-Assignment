@@ -1,4 +1,4 @@
-# COMMERCIAL PARKING MANAGEMENT SYSTEM - Commercial Parking Management System (C# Windows Forms)
+# Commercial Parking Management System (C# Windows Forms)
 
 ![Commercial Parking Management System](licensed-image.jpg)
 
