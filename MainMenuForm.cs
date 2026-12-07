@@ -4,40 +4,43 @@ using System.Windows.Forms;
 
 namespace TinyOS
 {
-    // Main menu: opens each OS-concept module in its own window.
+    // Main menu: COMMERCIAL PARKING MANAGEMENT SYSTEM dashboard - opens each parking/OS-concept module.
     public class MainMenuForm : Form
     {
         public MainMenuForm()
         {
-            Text = "TINY OS - Main Menu";
-            Size = new Size(420, 470);
+            Text = "COMMERCIAL PARKING MANAGEMENT SYSTEM - Commercial Parking Management";
+            Size = new Size(560, 620);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
 
             var title = new Label
             {
-                Text = "TINY OS", Font = new Font("Segoe UI", 22, FontStyle.Bold),
-                Dock = DockStyle.Top, Height = 60, TextAlign = ContentAlignment.MiddleCenter
+                Text = "COMMERCIAL PARKING MANAGEMENT SYSTEM", Font = new Font("Segoe UI", 24, FontStyle.Bold),
+                Dock = DockStyle.Top, Height = 70, TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Color.DarkGreen
             };
             var sub = new Label
             {
-                Text = "Operating System Concepts Lab", Dock = DockStyle.Top, Height = 25,
-                TextAlign = ContentAlignment.MiddleCenter
+                Text = "Gate Control · Shared Bay State · Message Queues · Sockets · OS Concepts Lab",
+                Dock = DockStyle.Top, Height = 30, TextAlign = ContentAlignment.MiddleCenter
             };
 
             var panel = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown,
-                Padding = new Padding(60, 15, 0, 0), WrapContents = false
+                Padding = new Padding(70, 15, 0, 0), WrapContents = false
             };
-            panel.Controls.Add(Ui.Btn("1. Process Management", (s, e) => Open(new ProcessForm()), 280));
-            panel.Controls.Add(Ui.Btn("2. Inter-Process Communication", (s, e) => Open(new IpcForm()), 280));
-            panel.Controls.Add(Ui.Btn("3. Memory Management", (s, e) => Open(new MemoryForm()), 280));
-            panel.Controls.Add(Ui.Btn("4. I/O Subsystem", (s, e) => Open(new IoForm()), 280));
-            panel.Controls.Add(Ui.Btn("5. File Subsystem", (s, e) => Open(new FileForm()), 280));
-            panel.Controls.Add(Ui.Btn("Exit", (s, e) => Close(), 280));
-            foreach (Control c in panel.Controls) c.Height = 42;
+            panel.Controls.Add(Ui.Btn("1. Process Management - Gate Controller", (s, e) => Open(new ProcessForm()), 360));
+            panel.Controls.Add(Ui.Btn("2. IPC - Gate & Billing Message Queue", (s, e) => Open(new IpcForm()), 360));
+            panel.Controls.Add(Ui.Btn("3. Shared Memory - Bay & Gate State", (s, e) => Open(new SharedMemoryForm()), 360));
+            panel.Controls.Add(Ui.Btn("4. Sockets - External Sensor / Attendant", (s, e) => Open(new SocketForm()), 360));
+            panel.Controls.Add(Ui.Btn("5. Memory Mgmt - Transaction Buffers", (s, e) => Open(new MemoryForm()), 360));
+            panel.Controls.Add(Ui.Btn("6. I/O Subsystem - Receipt Printer & Logs", (s, e) => Open(new IoForm()), 360));
+            panel.Controls.Add(Ui.Btn("7. File Subsystem - Logs & Reports", (s, e) => Open(new FileForm()), 360));
+            panel.Controls.Add(Ui.Btn("Exit", (s, e) => Close(), 360));
+            foreach (Control c in panel.Controls) c.Height = 46;
 
             Controls.Add(panel);
             Controls.Add(sub);
@@ -51,3 +54,4 @@ namespace TinyOS
         }
     }
 }
+
