@@ -50,7 +50,7 @@ All actions are wrapped in try/catch; cancelled or denied actions log instead of
 
 ---
 
-## Documentation (merged from documentation.txt)
+## Documentation 
 
 ### 1. What is Commercial Parking Management System?
 Commercial Parking Management System is a desktop application built with C# and Windows Forms on the
