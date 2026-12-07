@@ -36,9 +36,7 @@ Receipt printer, drive I/O with byte counts and timing.
 Transaction logs, history CSV, receipts (create/read/write/copy/move/delete).
 
 ## Run in Visual Studio
-1. Open TinyOS.csproj in Visual Studio 2022.
-2. Press F5. Targets .NET 8 (net8.0-windows).
-3. Or run `dotnet run` from the project folder.
+1. To open, run `dotnet run` from the project folder.
 
 ## OS Concepts Demonstrated
 - Process lifecycle via `System.Diagnostics` + `kernel32.dll` / `ntdll.dll` P/Invoke.
