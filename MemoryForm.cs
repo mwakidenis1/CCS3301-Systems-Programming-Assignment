@@ -7,11 +7,16 @@ using System.Windows.Forms;
 
 namespace TinyOS
 {
-    // MODULE 3: MEMORY MANAGEMENT
-    // The OS gives each process virtual memory; pages actually in RAM form its "working set".
-    // .NET adds a managed heap cleaned by the Garbage Collector (GC). Allocating arrays grows the
-    // heap; releasing references + GC.Collect() returns memory. GlobalMemoryStatusEx (kernel32)
-    // reports whole-system physical memory.
+    // MODULE: MEMORY MANAGEMENT - Transaction Buffers
+    // The OS gives each process virtual memory; pages actually in RAM form its
+    // "working set". .NET adds a managed heap cleaned by the Garbage Collector
+    // (GC). Allocating buffers grows the heap; releasing references +
+    // GC.Collect() returns memory. GlobalMemoryStatusEx (kernel32) reports
+    // whole-system physical memory.
+    //
+    // BUSINESS ROLE: Each gate/billing worker allocates buffers for receipt
+    // text and event payloads. Watching working set and GC heap shows how the
+    // OS pages memory in/out of RAM and how the GC reclaims unused buffers.
     public class MemoryForm : Form
     {
         [StructLayout(LayoutKind.Sequential)]
@@ -33,10 +38,10 @@ namespace TinyOS
 
         public MemoryForm()
         {
-            Text = "TINY OS - Memory Management";
-            Size = new Size(640, 520);
-            var bar = Ui.Bar(new Label { Text = "Block MB:", AutoSize = true, Margin = new Padding(4, 12, 0, 4) }, sizeMb,
-                Ui.Btn("Allocate", (s, e) => Allocate(), 90),
+            Text = "COMMERCIAL PARKING MANAGEMENT SYSTEM - Memory Management (Transaction Buffers)";
+            Size = new Size(680, 520);
+            var bar = Ui.Bar(new Label { Text = "Buffer MB:", AutoSize = true, Margin = new Padding(4, 12, 0, 4) }, sizeMb,
+                Ui.Btn("Allocate Buffer", (s, e) => Allocate(), 100),
                 Ui.Btn("Release All", (s, e) => Release(), 100),
                 Ui.Btn("GC.Collect()", (s, e) => Collect(), 100));
             Controls.Add(info);
@@ -57,9 +62,9 @@ namespace TinyOS
                 // Touch every page (4 KB) so the OS really commits it to RAM (working set grows).
                 for (int i = 0; i < b.Length; i += 4096) b[i] = 1;
                 blocks.Add(b);
-                Ui.Log(log, "Allocated " + sizeMb.Value + " MB block (#" + blocks.Count + ").");
+                Ui.Log(log, "Allocated " + sizeMb.Value + " MB transaction buffer (#" + blocks.Count + ").");
             }
-            catch (OutOfMemoryException) { Ui.Log(log, "Out of memory! Release some blocks."); }
+            catch (OutOfMemoryException) { Ui.Log(log, "Out of memory! Release some buffers."); }
             catch (Exception ex) { Ui.Log(log, "Allocation error: " + ex.Message); }
             RefreshInfo();
         }
@@ -68,7 +73,7 @@ namespace TinyOS
         {
             int n = blocks.Count;
             blocks.Clear(); // references gone -> eligible for garbage collection
-            Ui.Log(log, "Released " + n + " block(s). Run GC.Collect() to reclaim now.");
+            Ui.Log(log, "Released " + n + " buffer(s). Run GC.Collect() to reclaim now.");
             RefreshInfo();
         }
 
@@ -91,12 +96,13 @@ namespace TinyOS
                     ? $"System RAM total : {Ui.Size((long)m.ullTotalPhys)}\nSystem RAM free  : {Ui.Size((long)m.ullAvailPhys)}\nMemory load      : {m.dwMemoryLoad}%\n"
                     : "System memory info unavailable\n";
                 info.Text = sys +
-                    $"\nTINY OS working set : {Ui.Size(p.WorkingSet64)}" +
-                    $"\nPrivate bytes       : {Ui.Size(p.PrivateMemorySize64)}" +
-                    $"\nGC managed heap     : {Ui.Size(GC.GetTotalMemory(false))}" +
-                    $"\nAllocated blocks    : {blocks.Count}";
+                    $"\nCOMMERCIAL PARKING MANAGEMENT SYSTEM working set : {Ui.Size(p.WorkingSet64)}" +
+                    $"\nPrivate bytes         : {Ui.Size(p.PrivateMemorySize64)}" +
+                    $"\nGC managed heap       : {Ui.Size(GC.GetTotalMemory(false))}" +
+                    $"\nAllocated buffers     : {blocks.Count}";
             }
             catch (Exception ex) { info.Text = "Error: " + ex.Message; }
         }
     }
 }
+
